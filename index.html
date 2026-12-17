@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="variables.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
     <title>NameTheGame</title>
@@ -12,40 +13,149 @@
       <h1 class="logo">NameTheGame</h1>
       <ul class="status-list" aria-live="polite">
         <li>ROUND <span id="current-round">1</span> / 20</li>
-        <li>SCORE: <span id="score">1000</span></li>
+        <li>SCORE: <span id="score">10000</span></li>
         <li>STREAK: <span id="streak">0</span></li>
       </ul>
-      <button id="how-to-play-btn">How to play</button>
+      <button type="button" id="how-to-play-btn">How to play</button>
     </header>
     <main class="game-container">
       <div class="game-grid">
-        <section class="media-section" aria-label="Game media">
+        <section id="media-section" aria-label="Game media">
           <div class="media-wrapper">
             <img id="game-image" src="" alt="Image clue of a video game" />
             <div id="magnifier-lens" class="hidden" aria-hidden="true"></div>
           </div>
           <div class="media-overlay">
             <span id="media-status">Image 1 / 3</span>
-            <button type="button" id="next-media-btn">
-              Next image (-100 pts)
+            <button type="button" id="unblur-btn">
+              Unblur (step 1/3) <span class="cost">(-100 pts)</span>
+            </button>
+            <button type="button" id="next-image-btn">
+              Next image <span class="cost">(-100 pts)</span>
+            </button>
+            <button type="button" id="unlock-zoom-btn">
+              Unlock zoom <span class="cost">(-100 pts)</span>
             </button>
           </div>
         </section>
         <section id="controls-section">
-          <div class="hints-box">
-            <h2>Unlock hints</h2>
-            <button type="button" id="hint-genre-btn" class="hint-btn">
-              Genre (-150 pts)
+          <div class="word-hint-box" aria-live="polite">
+            <h2>Title hint</h2>
+            <div id="letter-slots">
+              <p>🔒 Title is hidden</p>
+            </div>
+            <button type="button" id="hint-letter-count-btn">
+              Unlock letter count <span class="cost">(-100 pts)</span>
             </button>
-            <button type="button" id="hint-year-btn" class="hint-btn">
-              Release Year (-150 pts)
-            </button>
-            <button type="button" id="hint-platform-btn" class="hint-btn">
-              Platform (-150 pts)
+            <p class="cost-disclaimer">
+              Cost increases for each letter revealed
+            </p>
+          </div>
+          <div class="guess-box">
+            <h2>Name the game</h2>
+            <form id="guess-form">
+              <label for="guess-input" class="sr-only"
+                >Enter your game guess</label
+              >
+              <input
+                type="text"
+                id="guess-input"
+                placeholder="Type a video game..."
+              />
+              <button type="submit" id="guess-submit-btn">
+                Guess! <span id="guess-cost" class="cost">(free)</span>
+              </button>
+            </form>
+          </div>
+          <div class="review-hint-box" aria-live="polite">
+            <h2>Review snippet</h2>
+            <p id="review-text" class="locked-text">🔒 Review is hidden</p>
+            <button type="button" id="unlock-review-btn">
+              Unlock review <span class="cost">(-100 pts)</span>
             </button>
           </div>
         </section>
       </div>
+      <section id="attempts-section">
+        <h2>Attempts & feedback</h2>
+        <p class="table-instruction">
+          Click locked column headers 🔒 to unlock that category with points!
+        </p>
+        <div class="table-wrapper" aria-live="polite">
+          <table id="attempts-table">
+            <thead>
+              <tr>
+                <th scope="col">Game</th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-platforms"
+                  >
+                    Platforms 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-genres"
+                  >
+                    Genres 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="col-unlock-btn" id="unlock-year">
+                    Release year 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-perspective"
+                  >
+                    Perspective 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-developer"
+                  >
+                    Developer 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-publisher"
+                  >
+                    Publisher 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button
+                    type="button"
+                    class="col-unlock-btn"
+                    id="unlock-franchise"
+                  >
+                    Franchise 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button type="button" class="col-unlock-btn" id="unlock-tags">
+                    Tags 🔒 <span class="cost">(-100 pts)</span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="attempts-list"></tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </body>
 </html>
