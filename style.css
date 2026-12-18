@@ -147,3 +147,64 @@ button:hover {
 #guess-submit-btn .cost {
   color: var(--bg-main);
 }
+
+/* Media section */
+
+.media-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-main);
+}
+
+#game-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.media-overlay {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+#media-status {
+  margin-right: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Controls and form */
+
+#guess-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+#guess-input {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+#letter-slots,
+.locked-text {
+  background-color: var(--bg-input);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.cost-disclaimer {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-xs);
+}
