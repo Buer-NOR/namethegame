@@ -12,9 +12,9 @@
     <header>
       <h1 class="logo">NameTheGame</h1>
       <ul class="status-list" aria-live="polite">
-        <li>ROUND <span id="current-round">1</span> / 20</li>
-        <li>SCORE: <span id="score">10000</span></li>
-        <li>STREAK: <span id="streak">0</span></li>
+        <li>🎮 ROUND <span id="current-round">1</span> / 20</li>
+        <li>🏆 SCORE: <span id="score">10000</span></li>
+        <li>🔥 STREAK: <span id="streak">0</span></li>
       </ul>
       <button type="button" id="how-to-play-btn">How to play</button>
     </header>
@@ -43,18 +43,6 @@
           </div>
         </section>
         <section id="controls-section">
-          <div class="word-hint-box" aria-live="polite">
-            <h2 class="card-title">Title hint</h2>
-            <div id="letter-slots">
-              <p>🔒 Title is hidden</p>
-            </div>
-            <button type="button" id="hint-letter-count-btn">
-              Unlock letter count <span class="cost">(-100 pts)</span>
-            </button>
-            <p class="cost-disclaimer">
-              Cost increases for each letter revealed
-            </p>
-          </div>
           <div class="guess-box">
             <h2 class="card-title">Name the game</h2>
             <form id="guess-form">
@@ -70,6 +58,18 @@
                 Guess! <span id="guess-cost" class="cost">(free)</span>
               </button>
             </form>
+          </div>
+          <div class="word-hint-box" aria-live="polite">
+            <h2 class="card-title">Title hint</h2>
+            <div id="letter-slots">
+              <p>🔒 Title is hidden</p>
+            </div>
+            <button type="button" id="hint-letter-count-btn">
+              Unlock letter count <span class="cost">(-100 pts)</span>
+            </button>
+            <p class="cost-disclaimer">
+              Cost increases for each letter revealed
+            </p>
           </div>
           <div class="review-hint-box" aria-live="polite">
             <h2 class="card-title">Review snippet</h2>
@@ -156,7 +156,30 @@
                 </th>
               </tr>
             </thead>
-            <tbody id="attempts-list"></tbody>
+            <tbody id="attempts-list">
+              <tr>
+                <td>Elden Ring</td>
+                <td>PC, PS5, Xbox</td>
+                <td>🔒</td>
+                <td>2022</td>
+                <td>Third-person</td>
+                <td>FromSoftware</td>
+                <td>Bandai Namco</td>
+                <td>🔒</td>
+                <td>Souls-like</td>
+              </tr>
+              <tr>
+                <td>The Witcher 3: Wild Hunt</td>
+                <td>PC, PS4, PS5, Xbox, Switch</td>
+                <td>Action RPG, Open World</td>
+                <td>2015</td>
+                <td>Third-person</td>
+                <td>CD Projekt Red</td>
+                <td>🔒</td>
+                <td>The Witcher</td>
+                <td>🔒</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </section>
