@@ -161,6 +161,7 @@ button:hover {
   display: block;
   width: 100%;
   height: auto;
+  cursor: zoom-in;
 }
 
 .media-overlay {
@@ -252,4 +253,87 @@ button:hover {
 .col-unlock-btn:hover {
   background-color: transparent;
   color: var(--accent-cyan);
+}
+
+/* Responsive */
+
+/* 900px */
+
+@media (max-width: 900px) {
+  header {
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-md);
+  }
+
+  .status-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm) var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .game-container {
+    padding: var(--space-md);
+  }
+
+  .game-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #media-section,
+  #controls-section {
+    width: 100%;
+    flex: none;
+  }
+
+  #attempts-table thead {
+    display: none;
+  }
+
+  #attempts-table,
+  #attempts-table tbody,
+  #attempts-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  #attempts-table tr {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-md);
+    padding: var(--space-md);
+  }
+
+  #attempts-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-xs) var(--space-sm);
+    border-bottom: 1px solid var(--border-color);
+    white-space: normal;
+  }
+
+  #attempts-table td:last-child {
+    border-bottom: none;
+  }
+
+  #attempts-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-right: var(--space-md);
+  }
+
+  #attempts-table td:first-child {
+    font-weight: 700;
+    font-size: var(--fs-md);
+    justify-content: flex-start;
+  }
+
+  #attempts-table td:first-child::before {
+    content: none;
+  }
 }
