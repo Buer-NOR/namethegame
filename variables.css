@@ -3,15 +3,15 @@
 :root {
   /* Backgrounds & borders */
 
-  --bg-main: #0d111a;
-  --bg-card: #161d29;
-  --bg-input: #1e2636;
-  --border-color: #2b3548;
+  --bg-main: #0a0a0c;
+  --bg-card: #141417;
+  --bg-input: #1c1c21;
+  --border-color: #2a2a30;
 
   /* Text colors */
 
   --text-primary: #f8fafc;
-  --text-muted: #94a3b8;
+  --text-muted: #9ca3af;
 
   /* Accents & interactive states */
 
@@ -19,8 +19,8 @@
   --accent-cyan-hover: #0891b2;
   --accent-purple: #8b5cf6;
   --accent-lock: #eab308;
-  --btn-bg: #232d40;
-  --btn-bg-hover: #2f3c54;
+  --btn-bg: #232329;
+  --btn-bg-hover: #32323a;
 
   /* Typography */
 
