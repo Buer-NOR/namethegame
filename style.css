@@ -95,3 +95,55 @@ header {
   gap: var(--space-md);
   flex: 1;
 }
+
+/* Cards */
+
+#media-section,
+.word-hint-box,
+.guess-box,
+.review-hint-box,
+#attempts-section {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.card-title {
+  font-size: var(--fs-md);
+  margin-bottom: var(--space-sm);
+  color: var(--text-primary);
+}
+
+/* Buttons */
+
+button {
+  background-color: var(--btn-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+button:hover {
+  background-color: var(--btn-bg-hover);
+}
+
+#guess-submit-btn {
+  background-color: var(--accent-cyan);
+  color: var(--bg-main);
+  font-weight: 700;
+  border-color: var(--accent-cyan);
+}
+
+#guess-submit-btn:hover {
+  background-color: var(--accent-cyan-hover);
+}
+
+#guess-submit-btn .cost {
+  color: var(--bg-main);
+}
