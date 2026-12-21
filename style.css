@@ -129,8 +129,13 @@ button {
   transition: background-color var(--transition-fast);
 }
 
-button:hover {
+button:not(:disabled):hover {
   background-color: var(--btn-bg-hover);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 #guess-submit-btn {
@@ -140,7 +145,7 @@ button:hover {
   border-color: var(--accent-cyan);
 }
 
-#guess-submit-btn:hover {
+#guess-submit-btn:not(:disabled):hover {
   background-color: var(--accent-cyan-hover);
 }
 
@@ -250,7 +255,7 @@ button:hover {
   white-space: nowrap;
 }
 
-.col-unlock-btn:hover {
+.col-unlock-btn:not(:disabled):hover {
   background-color: transparent;
   color: var(--accent-cyan);
 }
