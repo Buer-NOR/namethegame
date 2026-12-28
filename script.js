@@ -37,6 +37,8 @@ let unlockedColumns = {
   franchises: false,
   tags: false,
 };
+let attempts = [];
+let platformMap = {};
 
 // DOM elements
 
@@ -93,6 +95,7 @@ function updateStatus() {
   updateLetterHintButton();
   updateReviewHint();
   updateColumnButtons();
+  updateAttemptsTable();
 }
 
 function updateImage() {
@@ -228,6 +231,39 @@ function updateColumnButtons() {
   });
 }
 
+function updateAttemptsTable() {
+  attemptsList.replaceChildren();
+  const columns = [
+    { key: "platforms", label: "Platforms" },
+    { key: "genres", label: "Genres" },
+    { key: "releaseYear", label: "Release year" },
+    { key: "perspectives", label: "Perspective" },
+    { key: "developers", label: "Developer" },
+    { key: "publishers", label: "Publisher" },
+    { key: "franchises", label: "Franchise" },
+    { key: "tags", label: "Tags" },
+  ];
+  attempts.forEach((guessText) => {
+    const row = document.createElement("tr");
+    const gameCell = document.createElement("td");
+    gameCell.textContent = guessText;
+    row.append(gameCell);
+    const currentGame = games[currentGameIndex];
+    columns.forEach((col) => {
+      const cell = document.createElement("td");
+      cell.dataset.label = col.label;
+      if (unlockedColumns[col.key]) {
+        const value = currentGame[col.key];
+        cell.textContent = Array.isArray(value) ? value.join(", ") : value;
+      } else {
+        cell.textContent = "🔒";
+      }
+      row.append(cell);
+    });
+    attemptsList.append(row);
+  });
+}
+
 // Game mechanics
 
 function unblurImage() {
@@ -293,6 +329,7 @@ function handleGuess(event) {
   } else {
     streak = 0;
     guessFeedback.textContent = "Wrong guess!";
+    attempts.push(guessInput.value.trim());
   }
   guessInput.value = "";
   updateStatus();
@@ -307,6 +344,7 @@ function nextRound() {
   for (const key in unlockedColumns) {
     unlockedColumns[key] = false;
   }
+  attempts = [];
   isReviewUnlocked = false;
   isLetterCountUnlocked = false;
   revealedLetterIndexes = [];
@@ -366,6 +404,58 @@ function unlockColumn(event) {
   updateStatus();
 }
 
+async function loadPlatforms() {
+  const res = await fetch(
+    "https://app.lizardbyte.dev/GameDB/platforms/all.json",
+  );
+  if (!res.ok) return;
+  const data = await res.json();
+  Object.entries(data).forEach(([id, platform]) => {
+    platformMap[id] = platform.abbreviation || platform.name;
+  });
+}
+
+async function fetchGameByName(gameName) {
+  const cleanName = gameName.trim().toLowerCase();
+  const bucketKey = cleanName.replace(/[^a-z0-9]/g, "").slice(0, 2);
+  if (!bucketKey) return null;
+  const bucketRes = await fetch(
+    `https://app.lizardbyte.dev/GameDB/buckets/${bucketKey}.json`,
+  );
+  if (!bucketRes.ok) return null;
+  const bucketData = await bucketRes.json();
+  const match = Object.entries(bucketData).find(
+    ([id, game]) => game.name.toLowerCase() === cleanName,
+  );
+  if (!match) return null;
+  const [id] = match;
+  const gameRes = await fetch(
+    `https://app.lizardbyte.dev/GameDB/games/${id}.json`,
+  );
+  if (!gameRes.ok) return null;
+  const raw = await gameRes.json();
+  const years = (raw.release_dates || []).map((d) => d.y).filter(Boolean);
+  const developers = (raw.involved_companies || [])
+    .filter((c) => c.developer)
+    .map((c) => c.company.name);
+  const publishers = (raw.involved_companies || [])
+    .filter((c) => !c.developer)
+    .map((c) => c.company.name);
+  return {
+    title: raw.name,
+    platforms: (raw.platforms || []).map(
+      (pid) => platformMap[pid] || `ID:${pid}`,
+    ),
+    genres: (raw.genres || []).map((g) => g.name),
+    releaseYear: years.length > 0 ? Math.min(...years) : null,
+    perspectives: (raw.player_perspectives || []).map((p) => p.name),
+    developers: developers,
+    publishers: publishers.length > 0 ? publishers : developers,
+    franchises: (raw.franchises || []).map((f) => f.name),
+    tags: (raw.themes || []).map((t) => t.name),
+  };
+}
+
 // Event listeners
 
 unblurBtn.addEventListener("click", unblurImage);
@@ -385,3 +475,4 @@ colUnlockButtons.forEach((btn) => {
 
 updateStatus();
 updateImage();
+loadPlatforms();
