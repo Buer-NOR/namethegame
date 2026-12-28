@@ -4,7 +4,7 @@ const games = [
   {
     id: 1,
     title: "Rocket League",
-    aliases: [],
+    aliases: ["rocketleague"],
     releaseYear: 2015,
     images: [
       [

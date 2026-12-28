@@ -18,6 +18,7 @@ let nextImageCost = baseNextImageCost;
 const zoomCost = 100;
 let isZoomUnlocked = false;
 const zoomFactor = 3;
+const guessCost = 100;
 
 // DOM elements
 
@@ -35,6 +36,11 @@ const nextImageCostElement = nextImageBtn.querySelector(".cost");
 const unlockZoomBtn = document.querySelector("#unlock-zoom-btn");
 const magnifierLens = document.querySelector("#magnifier-lens");
 const zoomCostElement = unlockZoomBtn.querySelector(".cost");
+const guessForm = document.querySelector("#guess-form");
+const guessInput = document.querySelector("#guess-input");
+const guessSubmitButton = document.querySelector("#guess-submit-btn");
+const guessCostElement = document.querySelector("#guess-cost");
+const guessFeedback = document.querySelector("#guess-feedback");
 
 // UI functions
 
@@ -45,6 +51,7 @@ function updateStatus() {
   updateUnblurButton();
   updateNavigationButtons();
   updateZoomButton();
+  updateGuessButton();
 }
 
 function updateImage() {
@@ -99,6 +106,16 @@ function hideMagnifier() {
   magnifierLens.classList.add("hidden");
 }
 
+function updateGuessButton() {
+  if (guessCount === 0) {
+    guessCostElement.textContent = "(free)";
+  } else {
+    guessCostElement.textContent = `(-${guessCost} pts)`;
+  }
+
+  guessSubmitButton.disabled = guessCount > 0 && score < guessCost;
+}
+
 // Game mechanics
 
 function unblurImage() {
@@ -143,6 +160,29 @@ function unlockZoom() {
   updateStatus();
 }
 
+function handleGuess(event) {
+  event.preventDefault();
+  const rawGuess = guessInput.value.trim().toLowerCase();
+  if (!rawGuess) return;
+  if (guessCount > 0 && score < guessCost) return;
+  if (guessCount > 0) score -= guessCost;
+  guessCount++;
+  const currentGame = games[currentGameIndex];
+  const isTitleMatch = rawGuess === currentGame.title.toLowerCase();
+  const isAliasMatch = currentGame.aliases.some(
+    (alias) => alias.toLowerCase() === rawGuess,
+  );
+  if (isTitleMatch || isAliasMatch) {
+    streak++;
+    guessFeedback.textContent = "Correct!";
+  } else {
+    streak = 0;
+    guessFeedback.textContent = "Wrong guess!";
+  }
+  guessInput.value = "";
+  updateStatus();
+}
+
 // Event listeners
 
 unblurBtn.addEventListener("click", unblurImage);
@@ -151,6 +191,7 @@ previousImageBtn.addEventListener("click", previousImage);
 unlockZoomBtn.addEventListener("click", unlockZoom);
 gameImage.addEventListener("mousemove", moveMagnifier);
 gameImage.addEventListener("mouseleave", hideMagnifier);
+guessForm.addEventListener("submit", handleGuess);
 
 // Initialization
 

@@ -227,6 +227,12 @@ button:disabled {
   margin-top: var(--space-xs);
 }
 
+.guess-feedback {
+  font-size: var(--fs-sm);
+  margin-top: var(--space-sm);
+  min-height: 1.5rem;
+}
+
 /* Attempts table */
 
 .table-instruction {
