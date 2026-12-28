@@ -212,6 +212,12 @@ button:disabled {
   padding: var(--space-sm) var(--space-md);
 }
 
+#letter-slots {
+  white-space: pre-wrap;
+  font-family: monospace, sans-serif;
+  letter-spacing: 0.1em;
+}
+
 #letter-slots,
 .locked-text {
   background-color: var(--bg-input);

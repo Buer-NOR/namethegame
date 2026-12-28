@@ -20,6 +20,12 @@ let isZoomUnlocked = false;
 const zoomFactor = 3;
 const guessCost = 100;
 let isRoundOver = false;
+const letterCountCost = 100;
+const letterCostScale = 1200;
+let isLetterCountUnlocked = false;
+let revealedLetterIndexes = [];
+const reviewCost = 100;
+let isReviewUnlocked = false;
 
 // DOM elements
 
@@ -42,6 +48,13 @@ const guessInput = document.querySelector("#guess-input");
 const guessSubmitButton = document.querySelector("#guess-submit-btn");
 const guessCostElement = document.querySelector("#guess-cost");
 const guessFeedback = document.querySelector("#guess-feedback");
+const letterSlotsElement = document.querySelector("#letter-slots");
+const hintLetterBtn = document.querySelector("#hint-letter-count-btn");
+const hintLetterLabel = document.querySelector("#hint-letter-label");
+const hintLetterCostElement = hintLetterBtn.querySelector(".cost");
+const reviewTextElement = document.querySelector("#review-text");
+const unlockReviewBtn = document.querySelector("#unlock-review-btn");
+const reviewCostElement = unlockReviewBtn.querySelector(".cost");
 
 // UI functions
 
@@ -53,6 +66,9 @@ function updateStatus() {
   updateNavigationButtons();
   updateZoomButton();
   updateGuessButton();
+  updateLetterSlots();
+  updateLetterHintButton();
+  updateReviewHint();
 }
 
 function updateImage() {
@@ -116,6 +132,65 @@ function updateGuessButton() {
 
   guessSubmitButton.disabled =
     isRoundOver || (guessCount > 0 && score < guessCost);
+}
+
+function getHiddenLetterIndexes() {
+  const currentGame = games[currentGameIndex];
+  const hidden = [];
+  for (let i = 0; i < currentGame.title.length; i++) {
+    if (currentGame.title[i] !== " " && !revealedLetterIndexes.includes(i)) {
+      hidden.push(i);
+    }
+  }
+  return hidden;
+}
+
+function getLetterHintCost() {
+  if (!isLetterCountUnlocked) return letterCountCost;
+  const remaining = getHiddenLetterIndexes().length;
+  if (remaining === 0) return 0;
+  return Math.round(letterCostScale / remaining / 10) * 10;
+}
+
+function updateLetterSlots() {
+  if (!isLetterCountUnlocked) {
+    letterSlotsElement.textContent = "🔒 Title is hidden";
+    return;
+  }
+  const currentGame = games[currentGameIndex];
+  const display = currentGame.title
+    .split("")
+    .map((char, index) => {
+      if (char === " ") return "  ";
+      if (revealedLetterIndexes.includes(index)) return char;
+      return "_";
+    })
+    .join(" ");
+  letterSlotsElement.textContent = display;
+}
+
+function updateLetterHintButton() {
+  const remaining = getHiddenLetterIndexes().length;
+  const cost = getLetterHintCost();
+  hintLetterLabel.textContent = isLetterCountUnlocked
+    ? "Reveal letter"
+    : "Unlock letter count";
+  hintLetterCostElement.textContent = `(-${cost} pts)`;
+  hintLetterCostElement.hidden = isLetterCountUnlocked && remaining === 0;
+  hintLetterBtn.disabled =
+    isRoundOver || (isLetterCountUnlocked && remaining === 0) || score < cost;
+}
+
+function updateReviewHint() {
+  if (isReviewUnlocked) {
+    reviewTextElement.textContent = games[currentGameIndex].review;
+  } else {
+    reviewTextElement.textContent = "🔒 Review is hidden";
+  }
+  reviewCostElement.textContent = `(-${reviewCost} pts)`;
+  reviewCostElement.hidden = isReviewUnlocked;
+  unlockReviewBtn.disabled =
+    isRoundOver || isReviewUnlocked || score < reviewCost;
 }
 
 // Game mechanics
@@ -194,6 +269,9 @@ function nextRound() {
     guessSubmitButton.disabled = true;
     return;
   }
+  isReviewUnlocked = false;
+  isLetterCountUnlocked = false;
+  revealedLetterIndexes = [];
   isRoundOver = false;
   currentRound++;
   currentGameIndex++;
@@ -209,6 +287,32 @@ function nextRound() {
   updateStatus();
 }
 
+function handleLetterHint() {
+  if (isRoundOver) return;
+  const cost = getLetterHintCost();
+  if (score < cost) return;
+  if (!isLetterCountUnlocked) {
+    isLetterCountUnlocked = true;
+    score -= cost;
+    updateStatus();
+    return;
+  }
+  const hiddenIndexes = getHiddenLetterIndexes();
+  if (hiddenIndexes.length === 0) return;
+  const randomIndex = Math.floor(Math.random() * hiddenIndexes.length);
+  const letterIndex = hiddenIndexes[randomIndex];
+  revealedLetterIndexes.push(letterIndex);
+  score -= cost;
+  updateStatus();
+}
+
+function unlockReview() {
+  if (isRoundOver || isReviewUnlocked || score < reviewCost) return;
+  score -= reviewCost;
+  isReviewUnlocked = true;
+  updateStatus();
+}
+
 // Event listeners
 
 unblurBtn.addEventListener("click", unblurImage);
@@ -218,6 +322,8 @@ unlockZoomBtn.addEventListener("click", unlockZoom);
 gameImage.addEventListener("mousemove", moveMagnifier);
 gameImage.addEventListener("mouseleave", hideMagnifier);
 guessForm.addEventListener("submit", handleGuess);
+hintLetterBtn.addEventListener("click", handleLetterHint);
+unlockReviewBtn.addEventListener("click", unlockReview);
 
 // Initialization
 

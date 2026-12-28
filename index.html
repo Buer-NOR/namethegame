@@ -44,6 +44,19 @@
           </div>
         </section>
         <section id="controls-section">
+          <div class="word-hint-box" aria-live="polite">
+            <h2 class="card-title">Title hint</h2>
+            <div id="letter-slots">
+              <p>🔒 Title is hidden</p>
+            </div>
+            <button type="button" id="hint-letter-count-btn">
+              <span id="hint-letter-label">Unlock letter count</span>
+              <span class="cost">(-100 pts)</span>
+            </button>
+            <p class="cost-disclaimer">
+              Cost increases for each letter revealed
+            </p>
+          </div>
           <div class="guess-box">
             <h2 class="card-title">Name the game</h2>
             <form id="guess-form">
@@ -64,18 +77,6 @@
               class="guess-feedback"
               aria-live="polite"
             ></p>
-          </div>
-          <div class="word-hint-box" aria-live="polite">
-            <h2 class="card-title">Title hint</h2>
-            <div id="letter-slots">
-              <p>🔒 Title is hidden</p>
-            </div>
-            <button type="button" id="hint-letter-count-btn">
-              Unlock letter count <span class="cost">(-100 pts)</span>
-            </button>
-            <p class="cost-disclaimer">
-              Cost increases for each letter revealed
-            </p>
           </div>
           <div class="review-hint-box" aria-live="polite">
             <h2 class="card-title">Review snippet</h2>
