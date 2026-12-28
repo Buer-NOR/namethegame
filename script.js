@@ -19,6 +19,7 @@ const zoomCost = 100;
 let isZoomUnlocked = false;
 const zoomFactor = 3;
 const guessCost = 100;
+let isRoundOver = false;
 
 // DOM elements
 
@@ -113,7 +114,8 @@ function updateGuessButton() {
     guessCostElement.textContent = `(-${guessCost} pts)`;
   }
 
-  guessSubmitButton.disabled = guessCount > 0 && score < guessCost;
+  guessSubmitButton.disabled =
+    isRoundOver || (guessCount > 0 && score < guessCost);
 }
 
 // Game mechanics
@@ -162,6 +164,7 @@ function unlockZoom() {
 
 function handleGuess(event) {
   event.preventDefault();
+  if (isRoundOver) return;
   const rawGuess = guessInput.value.trim().toLowerCase();
   if (!rawGuess) return;
   if (guessCount > 0 && score < guessCost) return;
@@ -175,11 +178,34 @@ function handleGuess(event) {
   if (isTitleMatch || isAliasMatch) {
     streak++;
     guessFeedback.textContent = "Correct!";
+    isRoundOver = true;
+    setTimeout(nextRound, 2000);
   } else {
     streak = 0;
     guessFeedback.textContent = "Wrong guess!";
   }
   guessInput.value = "";
+  updateStatus();
+}
+
+function nextRound() {
+  if (currentGameIndex >= games.length - 1) {
+    guessFeedback.textContent = `All games completed! Final score: ${score}`;
+    guessSubmitButton.disabled = true;
+    return;
+  }
+  isRoundOver = false;
+  currentRound++;
+  currentGameIndex++;
+  currentImageIndex = 0;
+  highestUnlockedImageIndex = 0;
+  imageBlurLevels = [0, 0, 0];
+  guessCount = 0;
+  unblurCost = baseUnblurCost;
+  nextImageCost = baseNextImageCost;
+  isZoomUnlocked = false;
+  guessFeedback.textContent = "";
+  updateImage();
   updateStatus();
 }
 
