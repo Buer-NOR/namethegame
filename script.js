@@ -26,6 +26,17 @@ let isLetterCountUnlocked = false;
 let revealedLetterIndexes = [];
 const reviewCost = 100;
 let isReviewUnlocked = false;
+const columnUnlockCost = 100;
+let unlockedColumns = {
+  platforms: false,
+  genres: false,
+  releaseYear: false,
+  perspectives: false,
+  developers: false,
+  publishers: false,
+  franchises: false,
+  tags: false,
+};
 
 // DOM elements
 
@@ -55,6 +66,18 @@ const hintLetterCostElement = hintLetterBtn.querySelector(".cost");
 const reviewTextElement = document.querySelector("#review-text");
 const unlockReviewBtn = document.querySelector("#unlock-review-btn");
 const reviewCostElement = unlockReviewBtn.querySelector(".cost");
+const attemptsList = document.querySelector("#attempts-list");
+const colUnlockButtons = document.querySelectorAll(".col-unlock-btn");
+const buttonToColumn = {
+  "unlock-platforms": "platforms",
+  "unlock-genres": "genres",
+  "unlock-year": "releaseYear",
+  "unlock-perspective": "perspectives",
+  "unlock-developer": "developers",
+  "unlock-publisher": "publishers",
+  "unlock-franchise": "franchises",
+  "unlock-tags": "tags",
+};
 
 // UI functions
 
@@ -69,6 +92,7 @@ function updateStatus() {
   updateLetterSlots();
   updateLetterHintButton();
   updateReviewHint();
+  updateColumnButtons();
 }
 
 function updateImage() {
@@ -193,6 +217,17 @@ function updateReviewHint() {
     isRoundOver || isReviewUnlocked || score < reviewCost;
 }
 
+function updateColumnButtons() {
+  colUnlockButtons.forEach((btn) => {
+    const columnKey = buttonToColumn[btn.id];
+    const isUnlocked = unlockedColumns[columnKey];
+    const costElement = btn.querySelector(".cost");
+    costElement.textContent = `(-${columnUnlockCost} pts)`;
+    costElement.hidden = isUnlocked;
+    btn.disabled = isRoundOver || isUnlocked || score < columnUnlockCost;
+  });
+}
+
 // Game mechanics
 
 function unblurImage() {
@@ -269,6 +304,9 @@ function nextRound() {
     guessSubmitButton.disabled = true;
     return;
   }
+  for (const key in unlockedColumns) {
+    unlockedColumns[key] = false;
+  }
   isReviewUnlocked = false;
   isLetterCountUnlocked = false;
   revealedLetterIndexes = [];
@@ -313,6 +351,21 @@ function unlockReview() {
   updateStatus();
 }
 
+function unlockColumn(event) {
+  const btn = event.currentTarget;
+  const columnKey = buttonToColumn[btn.id];
+  if (
+    !columnKey ||
+    isRoundOver ||
+    unlockedColumns[columnKey] ||
+    score < columnUnlockCost
+  )
+    return;
+  score -= columnUnlockCost;
+  unlockedColumns[columnKey] = true;
+  updateStatus();
+}
+
 // Event listeners
 
 unblurBtn.addEventListener("click", unblurImage);
@@ -324,6 +377,9 @@ gameImage.addEventListener("mouseleave", hideMagnifier);
 guessForm.addEventListener("submit", handleGuess);
 hintLetterBtn.addEventListener("click", handleLetterHint);
 unlockReviewBtn.addEventListener("click", unlockReview);
+colUnlockButtons.forEach((btn) => {
+  btn.addEventListener("click", unlockColumn);
+});
 
 // Initialization
 
