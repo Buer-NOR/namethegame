@@ -166,7 +166,6 @@ button:disabled {
   display: block;
   width: 100%;
   height: auto;
-  cursor: zoom-in;
 }
 
 .media-overlay {
@@ -180,6 +179,19 @@ button:disabled {
   margin-right: auto;
   font-size: var(--fs-sm);
   color: var(--text-muted);
+}
+
+#magnifier-lens {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  outline: 2px solid var(--accent-cyan);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  z-index: 1;
 }
 
 /* Controls and form */

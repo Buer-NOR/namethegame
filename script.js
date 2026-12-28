@@ -15,6 +15,9 @@ let imageBlurLevels = [0, 0, 0];
 const baseNextImageCost = 100;
 const nextImageCostIncrease = 100;
 let nextImageCost = baseNextImageCost;
+const zoomCost = 100;
+let isZoomUnlocked = false;
+const zoomFactor = 3;
 
 // DOM elements
 
@@ -29,6 +32,9 @@ const unblurCostElement = unblurBtn.querySelector(".cost");
 const nextImageBtn = document.querySelector("#next-image-btn");
 const previousImageBtn = document.querySelector("#previous-image-btn");
 const nextImageCostElement = nextImageBtn.querySelector(".cost");
+const unlockZoomBtn = document.querySelector("#unlock-zoom-btn");
+const magnifierLens = document.querySelector("#magnifier-lens");
+const zoomCostElement = unlockZoomBtn.querySelector(".cost");
 
 // UI functions
 
@@ -38,9 +44,11 @@ function updateStatus() {
   streakElement.textContent = streak;
   updateUnblurButton();
   updateNavigationButtons();
+  updateZoomButton();
 }
 
 function updateImage() {
+  hideMagnifier();
   const currentGame = games[currentGameIndex];
   const currentBlurLevel = imageBlurLevels[currentImageIndex];
   gameImage.src = currentGame.images[currentImageIndex][currentBlurLevel];
@@ -66,13 +74,36 @@ function updateNavigationButtons() {
   nextImageCostElement.hidden = !requiresPurchase || isLastImage;
 }
 
+function updateZoomButton() {
+  unlockZoomBtn.disabled = isZoomUnlocked || score < zoomCost;
+  zoomCostElement.textContent = `(-${zoomCost} pts)`;
+  zoomCostElement.hidden = isZoomUnlocked;
+}
+
+function moveMagnifier(event) {
+  if (!isZoomUnlocked) return;
+  const rect = gameImage.getBoundingClientRect();
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  magnifierLens.style.left = `${x}px`;
+  magnifierLens.style.top = `${y}px`;
+  magnifierLens.classList.remove("hidden");
+  const lensWidth = magnifierLens.offsetWidth;
+  const lensHeight = magnifierLens.offsetHeight;
+  magnifierLens.style.backgroundImage = `url("${gameImage.src}")`; // Use current image
+  magnifierLens.style.backgroundSize = `${rect.width * zoomFactor}px ${rect.height * zoomFactor}px`; // Scale background image
+  magnifierLens.style.backgroundPosition = `${lensWidth / 2 - x * zoomFactor}px ${lensHeight / 2 - y * zoomFactor}px`; // Center magnified area under cursor
+}
+
+function hideMagnifier() {
+  magnifierLens.classList.add("hidden");
+}
+
 // Game mechanics
 
 function unblurImage() {
   const currentBlurLevel = imageBlurLevels[currentImageIndex];
-  if (currentBlurLevel >= 3 || score < unblurCost) {
-    return;
-  }
+  if (currentBlurLevel >= 3 || score < unblurCost) return;
   imageBlurLevels[currentImageIndex]++;
   score -= unblurCost;
   unblurCost += unblurCostIncrease;
@@ -82,9 +113,7 @@ function unblurImage() {
 
 function nextImage() {
   const currentGame = games[currentGameIndex];
-  if (currentImageIndex >= currentGame.images.length - 1) {
-    return;
-  }
+  if (currentImageIndex >= currentGame.images.length - 1) return;
   if (currentImageIndex === highestUnlockedImageIndex) {
     if (score < nextImageCost) {
       return;
@@ -101,11 +130,16 @@ function nextImage() {
 }
 
 function previousImage() {
-  if (currentImageIndex <= 0) {
-    return;
-  }
+  if (currentImageIndex <= 0) return;
   currentImageIndex--;
   updateImage();
+  updateStatus();
+}
+
+function unlockZoom() {
+  if (isZoomUnlocked || score < zoomCost) return;
+  score -= zoomCost;
+  isZoomUnlocked = true;
   updateStatus();
 }
 
@@ -114,6 +148,9 @@ function previousImage() {
 unblurBtn.addEventListener("click", unblurImage);
 nextImageBtn.addEventListener("click", nextImage);
 previousImageBtn.addEventListener("click", previousImage);
+unlockZoomBtn.addEventListener("click", unlockZoom);
+gameImage.addEventListener("mousemove", moveMagnifier);
+gameImage.addEventListener("mouseleave", hideMagnifier);
 
 // Initialization
 
