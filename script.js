@@ -378,10 +378,7 @@ async function handleGuess(event) {
   }
   const currentGame = games[currentGameIndex];
   const isTitleMatch = rawGuess === currentGame.title.toLowerCase();
-  const isAliasMatch = currentGame.aliases.some(
-    (alias) => alias.toLowerCase() === rawGuess,
-  );
-  if (isTitleMatch || isAliasMatch) {
+  if (isTitleMatch) {
     if (guessCount > 0) score -= guessCost;
     guessCount++;
     streak++;
