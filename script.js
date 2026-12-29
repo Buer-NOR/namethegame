@@ -39,6 +39,7 @@ let unlockedColumns = {
 };
 let attempts = [];
 let platformMap = {};
+let allGameTitles = [];
 
 // DOM elements
 
@@ -58,6 +59,8 @@ const magnifierLens = document.querySelector("#magnifier-lens");
 const zoomCostElement = unlockZoomBtn.querySelector(".cost");
 const guessForm = document.querySelector("#guess-form");
 const guessInput = document.querySelector("#guess-input");
+const guessSuggestions = document.querySelector("#guess-suggestions");
+const inputWrapper = document.querySelector(".input-wrapper");
 const guessSubmitButton = document.querySelector("#guess-submit-btn");
 const guessCostElement = document.querySelector("#guess-cost");
 const guessFeedback = document.querySelector("#guess-feedback");
@@ -231,6 +234,27 @@ function updateColumnButtons() {
   });
 }
 
+function getMatchClass(guessVal, targetVal) {
+  if (Array.isArray(guessVal) && Array.isArray(targetVal)) {
+    const matches = guessVal.filter((item) => targetVal.includes(item));
+    if (
+      matches.length === targetVal.length &&
+      guessVal.length === targetVal.length
+    ) {
+      return "match";
+    } else if (matches.length > 0) {
+      return "partial";
+    } else {
+      return "miss";
+    }
+  }
+  if (guessVal === targetVal) {
+    return "match";
+  } else {
+    return "miss";
+  }
+}
+
 function updateAttemptsTable() {
   attemptsList.replaceChildren();
   const columns = [
@@ -243,18 +267,25 @@ function updateAttemptsTable() {
     { key: "franchises", label: "Franchise" },
     { key: "tags", label: "Tags" },
   ];
-  attempts.forEach((guessText) => {
+  attempts.forEach((attempt) => {
     const row = document.createElement("tr");
     const gameCell = document.createElement("td");
-    gameCell.textContent = guessText;
+    gameCell.textContent = attempt.name;
     row.append(gameCell);
     const currentGame = games[currentGameIndex];
     columns.forEach((col) => {
       const cell = document.createElement("td");
       cell.dataset.label = col.label;
       if (unlockedColumns[col.key]) {
-        const value = currentGame[col.key];
-        cell.textContent = Array.isArray(value) ? value.join(", ") : value;
+        const guessValue = attempt.data ? attempt.data[col.key] : null;
+        const targetValue = currentGame[col.key];
+        cell.textContent = Array.isArray(guessValue)
+          ? guessValue.join(", ")
+          : (guessValue ?? "—");
+        if (guessValue !== null && targetValue !== null) {
+          const matchClass = getMatchClass(guessValue, targetValue);
+          cell.classList.add(matchClass);
+        }
       } else {
         cell.textContent = "🔒";
       }
@@ -262,6 +293,24 @@ function updateAttemptsTable() {
     });
     attemptsList.append(row);
   });
+}
+
+function showSuggestions(matches) {
+  guessSuggestions.replaceChildren();
+  if (matches.length === 0) {
+    guessSuggestions.classList.add("hidden");
+    return;
+  }
+  matches.forEach((game) => {
+    const li = document.createElement("li");
+    li.textContent = game.title;
+    li.addEventListener("click", () => {
+      guessInput.value = game.title;
+      guessSuggestions.classList.add("hidden");
+    });
+    guessSuggestions.append(li);
+  });
+  guessSuggestions.classList.remove("hidden");
 }
 
 // Game mechanics
@@ -308,30 +357,49 @@ function unlockZoom() {
   updateStatus();
 }
 
-function handleGuess(event) {
+async function handleGuess(event) {
   event.preventDefault();
   if (isRoundOver) return;
   const rawGuess = guessInput.value.trim().toLowerCase();
   if (!rawGuess) return;
-  if (guessCount > 0 && score < guessCost) return;
-  if (guessCount > 0) score -= guessCost;
-  guessCount++;
+  if (guessCount > 0 && score < guessCost) {
+    return;
+  }
   const currentGame = games[currentGameIndex];
   const isTitleMatch = rawGuess === currentGame.title.toLowerCase();
   const isAliasMatch = currentGame.aliases.some(
     (alias) => alias.toLowerCase() === rawGuess,
   );
   if (isTitleMatch || isAliasMatch) {
+    if (guessCount > 0) score -= guessCost;
+    guessCount++;
     streak++;
     guessFeedback.textContent = "Correct!";
     isRoundOver = true;
     setTimeout(nextRound, 2000);
   } else {
+    guessSubmitButton.disabled = true;
+    const guessedGameData = await fetchGameByName(guessInput.value);
+    if (!guessedGameData) {
+      guessFeedback.textContent =
+        "Game not found in database. Try another title!";
+      guessSuggestions.classList.add("hidden");
+      guessSubmitButton.disabled = false;
+      return;
+    }
+    if (guessCount > 0) {
+      score -= guessCost;
+    }
+    guessCount++;
     streak = 0;
     guessFeedback.textContent = "Wrong guess!";
-    attempts.push(guessInput.value.trim());
+    attempts.push({
+      name: guessedGameData.title,
+      data: guessedGameData,
+    });
   }
   guessInput.value = "";
+  guessSuggestions.classList.add("hidden");
   updateStatus();
 }
 
@@ -415,6 +483,17 @@ async function loadPlatforms() {
   });
 }
 
+async function loadGameTitles() {
+  const res = await fetch("https://app.lizardbyte.dev/GameDB/game-titles.json");
+  if (!res.ok) {
+    return;
+  }
+  const data = await res.json();
+  allGameTitles = Object.values(data).map((entry) => ({
+    title: typeof entry === "string" ? entry : entry.name,
+  }));
+}
+
 async function fetchGameByName(gameName) {
   const cleanName = gameName.trim().toLowerCase();
   const bucketKey = cleanName.replace(/[^a-z0-9]/g, "").slice(0, 2);
@@ -470,9 +549,26 @@ unlockReviewBtn.addEventListener("click", unlockReview);
 colUnlockButtons.forEach((btn) => {
   btn.addEventListener("click", unlockColumn);
 });
+guessInput.addEventListener("input", () => {
+  const query = guessInput.value.trim().toLowerCase();
+  if (query.length < 2) {
+    showSuggestions([]);
+    return;
+  }
+  const matches = allGameTitles
+    .filter((game) => game.title.toLowerCase().includes(query))
+    .slice(0, 8);
+  showSuggestions(matches);
+});
+document.addEventListener("click", (event) => {
+  if (!inputWrapper.contains(event.target)) {
+    guessSuggestions.classList.add("hidden");
+  }
+});
 
 // Initialization
 
 updateStatus();
 updateImage();
 loadPlatforms();
+loadGameTitles();

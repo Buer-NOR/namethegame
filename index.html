@@ -63,11 +63,15 @@
               <label for="guess-input" class="sr-only"
                 >Enter your game guess</label
               >
-              <input
-                type="text"
-                id="guess-input"
-                placeholder="Type a video game..."
-              />
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  id="guess-input"
+                  placeholder="Type a video game..."
+                  autocomplete="off"
+                />
+                <ul id="guess-suggestions" class="suggestions-list hidden"></ul>
+              </div>
               <button type="submit" id="guess-submit-btn">
                 Guess! <span id="guess-cost" class="cost">(free)</span>
               </button>

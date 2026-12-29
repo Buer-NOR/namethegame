@@ -210,6 +210,36 @@ button:disabled {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   padding: var(--space-sm) var(--space-md);
+  width: 100%;
+}
+
+.input-wrapper {
+  position: relative;
+}
+
+.suggestions-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  list-style: none;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.suggestions-list li {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.suggestions-list li:hover {
+  background-color: var(--btn-bg-hover);
 }
 
 #letter-slots {
@@ -282,6 +312,21 @@ button:disabled {
 .col-unlock-btn:not(:disabled):hover {
   background-color: transparent;
   color: var(--accent-cyan);
+}
+
+#attempts-table td.match {
+  background-color: var(--color-match);
+  color: var(--text-primary);
+}
+
+#attempts-table td.partial {
+  background-color: var(--color-partial);
+  color: var(--text-primary);
+}
+
+#attempts-table td.miss {
+  background-color: var(--color-miss);
+  color: var(--text-primary);
 }
 
 /* Responsive */
