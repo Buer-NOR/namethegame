@@ -460,6 +460,65 @@ button:disabled {
   background-color: var(--accent-cyan-hover);
 }
 
+/* How to play modal */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  padding: var(--space-md);
+  z-index: 1200;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  max-width: 500px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rules-list {
+  padding-left: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.rules-list strong {
+  color: var(--text-primary);
+}
+
+#got-it-btn {
+  background-color: var(--accent-cyan);
+  color: var(--bg-main);
+  font-weight: 700;
+  border-color: var(--accent-cyan);
+}
+
+#got-it-btn:hover {
+  background-color: var(--accent-cyan-hover);
+}
+
 /* Responsive */
 
 /* 900px */

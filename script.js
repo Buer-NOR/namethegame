@@ -84,6 +84,10 @@ const endMessageElement = document.querySelector("#end-message");
 const endScoreWrapper = document.querySelector("#end-score-wrapper");
 const finalScoreElement = document.querySelector("#final-score");
 const playAgainBtn = document.querySelector("#play-again-btn");
+const howToPlayBtn = document.querySelector("#how-to-play-btn");
+const howToPlayOverlay = document.querySelector("#how-to-play-overlay");
+const closeHowToPlayBtn = document.querySelector("#close-how-to-play-btn");
+const gotItBtn = document.querySelector("#got-it-btn");
 const buttonToColumn = {
   "unlock-platforms": "platforms",
   "unlock-genres": "genres",
@@ -350,6 +354,14 @@ function showEndScreen(title, message, showScore = true) {
   finalScoreElement.textContent = score;
   endScoreWrapper.classList.toggle("hidden", !showScore);
   endOverlay.classList.remove("hidden");
+}
+
+function openHowToPlay() {
+  howToPlayOverlay.classList.remove("hidden");
+}
+
+function closeHowToPlay() {
+  howToPlayOverlay.classList.add("hidden");
 }
 
 // Game mechanics
@@ -650,6 +662,22 @@ async function loadCurrentGameData() {
 
 // Event listeners
 
+howToPlayBtn.addEventListener("click", openHowToPlay);
+closeHowToPlayBtn.addEventListener("click", closeHowToPlay);
+gotItBtn.addEventListener("click", closeHowToPlay);
+howToPlayOverlay.addEventListener("click", (event) => {
+  if (event.target === howToPlayOverlay) {
+    closeHowToPlay();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    !howToPlayOverlay.classList.contains("hidden")
+  ) {
+    closeHowToPlay();
+  }
+});
 playAgainBtn.addEventListener("click", restartGame);
 unblurBtn.addEventListener("click", unblurImage);
 nextImageBtn.addEventListener("click", nextImage);
