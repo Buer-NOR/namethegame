@@ -282,6 +282,17 @@ function updateAttemptsTable() {
         cell.textContent = Array.isArray(guessValue)
           ? guessValue.join(", ")
           : (guessValue ?? "—");
+        if (
+          col.key === "releaseYear" &&
+          guessValue !== null &&
+          targetValue !== null
+        ) {
+          if (guessValue < targetValue) {
+            cell.textContent = guessValue + " ↑";
+          } else if (guessValue > targetValue) {
+            cell.textContent = guessValue + " ↓";
+          }
+        }
         if (guessValue !== null && targetValue !== null) {
           const matchClass = getMatchClass(guessValue, targetValue);
           cell.classList.add(matchClass);
@@ -403,7 +414,7 @@ async function handleGuess(event) {
   updateStatus();
 }
 
-function nextRound() {
+async function nextRound() {
   if (currentGameIndex >= games.length - 1) {
     guessFeedback.textContent = `All games completed! Final score: ${score}`;
     guessSubmitButton.disabled = true;
@@ -428,6 +439,7 @@ function nextRound() {
   isZoomUnlocked = false;
   guessFeedback.textContent = "";
   updateImage();
+  await loadCurrentGameData();
   updateStatus();
 }
 
@@ -535,6 +547,19 @@ async function fetchGameByName(gameName) {
   };
 }
 
+async function loadCurrentGameData() {
+  const currentGame = games[currentGameIndex];
+  if (currentGame.isLoadedFromApi) {
+    return;
+  }
+  const apiData = await fetchGameByName(currentGame.title);
+  if (!apiData) {
+    return;
+  }
+  Object.assign(currentGame, apiData);
+  currentGame.isLoadedFromApi = true;
+}
+
 // Event listeners
 
 unblurBtn.addEventListener("click", unblurImage);
@@ -568,7 +593,13 @@ document.addEventListener("click", (event) => {
 
 // Initialization
 
-updateStatus();
-updateImage();
-loadPlatforms();
-loadGameTitles();
+async function initGame() {
+  updateImage();
+  updateStatus();
+  await loadPlatforms();
+  await loadCurrentGameData();
+  updateStatus();
+  loadGameTitles();
+}
+
+initGame();
