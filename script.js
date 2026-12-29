@@ -386,6 +386,15 @@ async function handleGuess(event) {
     isRoundOver = true;
     setTimeout(nextRound, 2000);
   } else {
+    const alreadyGuessed = attempts.some(
+      (attempt) => attempt.name.toLowerCase() === rawGuess,
+    );
+    if (alreadyGuessed) {
+      guessFeedback.textContent = "You already guessed that game!";
+      guessSuggestions.classList.add("hidden");
+      guessInput.value = "";
+      return;
+    }
     guessSubmitButton.disabled = true;
     const guessedGameData = await fetchGameByName(guessInput.value);
     if (!guessedGameData) {
@@ -579,6 +588,24 @@ guessInput.addEventListener("input", () => {
   }
   const matches = allGameTitles
     .filter((game) => game.title.toLowerCase().includes(query))
+    .sort((a, b) => {
+      const aTitle = a.title.toLowerCase();
+      const bTitle = b.title.toLowerCase();
+      if (aTitle === query) {
+        return -1;
+      }
+      if (bTitle === query) {
+        return 1;
+      }
+      const aStarts = aTitle.startsWith(query);
+      const bStarts = bTitle.startsWith(query);
+      if (aStarts && !bStarts) {
+        return -1;
+      } else if (!aStarts && bStarts) {
+        return 1;
+      }
+      return aTitle.length - bTitle.length;
+    })
     .slice(0, 8);
   showSuggestions(matches);
 });
