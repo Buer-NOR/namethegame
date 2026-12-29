@@ -3,9 +3,10 @@
 const totalRounds = 20;
 const baseUnblurCost = 100;
 const unblurCostIncrease = 100;
+const baseScore = 10000;
 let unblurCost = baseUnblurCost;
 let currentRound = 1;
-let score = 10000;
+let score = baseScore;
 let streak = 0;
 let currentGameIndex = 0;
 let currentImageIndex = 0;
@@ -73,6 +74,16 @@ const unlockReviewBtn = document.querySelector("#unlock-review-btn");
 const reviewCostElement = unlockReviewBtn.querySelector(".cost");
 const attemptsList = document.querySelector("#attempts-list");
 const colUnlockButtons = document.querySelectorAll(".col-unlock-btn");
+const feedbackOverlay = document.querySelector("#feedback-overlay");
+const feedbackBadge = document.querySelector("#feedback-badge");
+const feedbackTitle = document.querySelector("#feedback-title");
+const feedbackSubtitle = document.querySelector("#feedback-subtitle");
+const endOverlay = document.querySelector("#end-overlay");
+const endTitleElement = document.querySelector("#end-title");
+const endMessageElement = document.querySelector("#end-message");
+const endScoreWrapper = document.querySelector("#end-score-wrapper");
+const finalScoreElement = document.querySelector("#final-score");
+const playAgainBtn = document.querySelector("#play-again-btn");
 const buttonToColumn = {
   "unlock-platforms": "platforms",
   "unlock-genres": "genres",
@@ -324,7 +335,38 @@ function showSuggestions(matches) {
   guessSuggestions.classList.remove("hidden");
 }
 
+function showFeedbackOverlay(type, title, subtitle) {
+  feedbackBadge.classList.remove("correct", "wrong");
+  feedbackBadge.classList.add(type);
+  feedbackTitle.textContent = title;
+  feedbackSubtitle.textContent = subtitle;
+  feedbackOverlay.classList.remove("hidden");
+}
+
+function showEndScreen(title, message, showScore = true) {
+  feedbackOverlay.classList.add("hidden");
+  endTitleElement.textContent = title;
+  endMessageElement.textContent = message;
+  finalScoreElement.textContent = score;
+  endScoreWrapper.classList.toggle("hidden", !showScore);
+  endOverlay.classList.remove("hidden");
+}
+
 // Game mechanics
+
+function checkGameOver() {
+  if (isRoundOver) {
+    return;
+  }
+  if (guessCount > 0 && score < guessCost) {
+    isRoundOver = true;
+    showEndScreen(
+      "Game over!",
+      "You don't have enough points to make another guess.",
+      false,
+    );
+  }
+}
 
 function unblurImage() {
   const currentBlurLevel = imageBlurLevels[currentImageIndex];
@@ -334,6 +376,7 @@ function unblurImage() {
   unblurCost += unblurCostIncrease;
   updateImage();
   updateStatus();
+  checkGameOver();
 }
 
 function nextImage() {
@@ -352,6 +395,7 @@ function nextImage() {
   currentImageIndex++;
   updateImage();
   updateStatus();
+  checkGameOver();
 }
 
 function previousImage() {
@@ -366,6 +410,7 @@ function unlockZoom() {
   score -= zoomCost;
   isZoomUnlocked = true;
   updateStatus();
+  checkGameOver();
 }
 
 async function handleGuess(event) {
@@ -383,6 +428,7 @@ async function handleGuess(event) {
     guessCount++;
     streak++;
     guessFeedback.textContent = "Correct!";
+    showFeedbackOverlay("correct", "CORRECT!", currentGame.title);
     isRoundOver = true;
     setTimeout(nextRound, 2000);
   } else {
@@ -410,6 +456,10 @@ async function handleGuess(event) {
     guessCount++;
     streak = 0;
     guessFeedback.textContent = "Wrong guess!";
+    showFeedbackOverlay("wrong", "WRONG!", guessedGameData.title);
+    setTimeout(() => {
+      feedbackOverlay.classList.add("hidden");
+    }, 3000);
     attempts.push({
       name: guessedGameData.title,
       data: guessedGameData,
@@ -418,12 +468,12 @@ async function handleGuess(event) {
   guessInput.value = "";
   guessSuggestions.classList.add("hidden");
   updateStatus();
+  checkGameOver();
 }
 
 async function nextRound() {
   if (currentGameIndex >= games.length - 1) {
-    guessFeedback.textContent = `All games completed! Final score: ${score}`;
-    guessSubmitButton.disabled = true;
+    showEndScreen("All games completed!", "You guessed every game.");
     return;
   }
   for (const key in unlockedColumns) {
@@ -444,6 +494,34 @@ async function nextRound() {
   nextImageCost = baseNextImageCost;
   isZoomUnlocked = false;
   guessFeedback.textContent = "";
+  feedbackOverlay.classList.add("hidden");
+  updateImage();
+  await loadCurrentGameData();
+  updateStatus();
+}
+
+async function restartGame() {
+  for (const key in unlockedColumns) {
+    unlockedColumns[key] = false;
+  }
+  attempts = [];
+  isReviewUnlocked = false;
+  isLetterCountUnlocked = false;
+  revealedLetterIndexes = [];
+  isRoundOver = false;
+  currentRound = 1;
+  score = baseScore;
+  streak = 0;
+  currentGameIndex = 0;
+  currentImageIndex = 0;
+  highestUnlockedImageIndex = 0;
+  imageBlurLevels = [0, 0, 0];
+  guessCount = 0;
+  unblurCost = baseUnblurCost;
+  nextImageCost = baseNextImageCost;
+  isZoomUnlocked = false;
+  guessFeedback.textContent = "";
+  endOverlay.classList.add("hidden");
   updateImage();
   await loadCurrentGameData();
   updateStatus();
@@ -457,6 +535,7 @@ function handleLetterHint() {
     isLetterCountUnlocked = true;
     score -= cost;
     updateStatus();
+    checkGameOver();
     return;
   }
   const hiddenIndexes = getHiddenLetterIndexes();
@@ -466,6 +545,7 @@ function handleLetterHint() {
   revealedLetterIndexes.push(letterIndex);
   score -= cost;
   updateStatus();
+  checkGameOver();
 }
 
 function unlockReview() {
@@ -473,6 +553,7 @@ function unlockReview() {
   score -= reviewCost;
   isReviewUnlocked = true;
   updateStatus();
+  checkGameOver();
 }
 
 function unlockColumn(event) {
@@ -488,6 +569,7 @@ function unlockColumn(event) {
   score -= columnUnlockCost;
   unlockedColumns[columnKey] = true;
   updateStatus();
+  checkGameOver();
 }
 
 async function loadPlatforms() {
@@ -568,6 +650,7 @@ async function loadCurrentGameData() {
 
 // Event listeners
 
+playAgainBtn.addEventListener("click", restartGame);
 unblurBtn.addEventListener("click", unblurImage);
 nextImageBtn.addEventListener("click", nextImage);
 previousImageBtn.addEventListener("click", previousImage);
