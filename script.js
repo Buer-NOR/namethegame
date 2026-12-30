@@ -1,8 +1,8 @@
 // Game state
 
 const totalRounds = 20;
-const baseUnblurCost = 100;
-const unblurCostIncrease = 100;
+const baseUnblurCost = 50;
+const unblurCostIncrease = 50;
 const baseScore = 10000;
 let unblurCost = baseUnblurCost;
 let currentRound = 1;
@@ -13,21 +13,21 @@ let currentImageIndex = 0;
 let guessCount = 0;
 let highestUnlockedImageIndex = 0;
 let imageBlurLevels = [0, 0, 0];
-const baseNextImageCost = 100;
-const nextImageCostIncrease = 100;
+const baseNextImageCost = 50;
+const nextImageCostIncrease = 50;
 let nextImageCost = baseNextImageCost;
-const zoomCost = 100;
+const zoomCost = 20;
 let isZoomUnlocked = false;
 const zoomFactor = 3;
 const guessCost = 100;
 let isRoundOver = false;
-const letterCountCost = 100;
-const letterCostScale = 1200;
+const letterCountCost = 200;
+const letterCostScale = 1800;
 let isLetterCountUnlocked = false;
 let revealedLetterIndexes = [];
 const reviewCost = 100;
 let isReviewUnlocked = false;
-const columnUnlockCost = 100;
+const columnUnlockCost = 50;
 let unlockedColumns = {
   platforms: false,
   genres: false,
@@ -601,9 +601,12 @@ async function loadGameTitles() {
     return;
   }
   const data = await res.json();
-  allGameTitles = Object.values(data).map((entry) => ({
-    title: typeof entry === "string" ? entry : entry.name,
-  }));
+  const uniqueTitles = new Set();
+  Object.values(data).forEach((entry) => {
+    const title = typeof entry === "string" ? entry : entry.name;
+    uniqueTitles.add(title);
+  });
+  allGameTitles = Array.from(uniqueTitles, (title) => ({ title }));
 }
 
 async function fetchGameByName(gameName) {
