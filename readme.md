@@ -13,9 +13,8 @@ A browser based video game guessing quiz where players identify games from blurr
 
 - `index.html` - Semantic markup for the header, media clues, hint controls, guess form and feedback table.
 - `variables.css` - Colors, typography, spacing, borders and radius.
-- `style.css` - Layout and styling (in progress)
-- `script.js` - Game logic, hint unlocking (in progress)
+- `style.css` - Layout and styling
+- `script.js` - Game logic, hint unlocking
+- `games.js` - Local dataset for the 20 rounds (titles, image sets with progressive blur levels and censored review snippets).
 
-## Current status
-
-HTML structure and CSS variables are complete. Next is building the layout and theme styling in style.css.
+Data source: Game metadata and autocomplete titles are fetched from the LizardByte GameDB API.
