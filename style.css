@@ -519,6 +519,18 @@ button:disabled {
   background-color: var(--accent-cyan-hover);
 }
 
+.mobile-only {
+  display: none;
+}
+
+.cell-unlock-btn {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  font-size: inherit;
+  cursor: pointer;
+}
+
 /* Responsive */
 
 /* 900px */
@@ -554,6 +566,14 @@ button:disabled {
 
   #attempts-table thead {
     display: none;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
   }
 
   #attempts-table,

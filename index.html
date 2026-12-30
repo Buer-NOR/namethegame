@@ -30,16 +30,16 @@
             <span id="media-status">Image 1 / 3</span>
             <button type="button" id="unblur-btn">
               <span id="unblur-label">Unblur (1/3)</span>
-              <span class="cost">(-100 pts)</span>
+              <span class="cost">(-50 pts)</span>
             </button>
             <button type="button" id="previous-image-btn">
               Previous image
             </button>
             <button type="button" id="next-image-btn">
-              Next image <span class="cost">(-100 pts)</span>
+              Next image <span class="cost">(-50 pts)</span>
             </button>
             <button type="button" id="unlock-zoom-btn">
-              Unlock zoom <span class="cost">(-100 pts)</span>
+              Unlock zoom <span class="cost">(-20 pts)</span>
             </button>
           </div>
         </section>
@@ -51,7 +51,7 @@
             </div>
             <button type="button" id="hint-letter-count-btn">
               <span id="hint-letter-label">Unlock letter count</span>
-              <span class="cost">(-100 pts)</span>
+              <span class="cost">(-200 pts)</span>
             </button>
             <p class="cost-disclaimer">
               Cost increases for each letter revealed
@@ -93,8 +93,11 @@
       </div>
       <section id="attempts-section">
         <h2 class="card-title">Attempts & feedback</h2>
-        <p class="table-instruction">
+        <p class="table-instruction desktop-only">
           Click locked column headers to 🔒unlock🔒 that category with points!
+        </p>
+        <p class="table-instruction mobile-only">
+          Tap a 🔒 to unlock that category (-50 pts)!
         </p>
         <div class="table-wrapper" aria-live="polite">
           <table id="attempts-table">
@@ -107,7 +110,7 @@
                     class="col-unlock-btn"
                     id="unlock-platforms"
                   >
-                    Platforms 🔒 <span class="cost">(-100 pts)</span>
+                    Platforms 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
@@ -116,12 +119,12 @@
                     class="col-unlock-btn"
                     id="unlock-genres"
                   >
-                    Genres 🔒 <span class="cost">(-100 pts)</span>
+                    Genres 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
                   <button type="button" class="col-unlock-btn" id="unlock-year">
-                    Release year 🔒 <span class="cost">(-100 pts)</span>
+                    Release year 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
@@ -130,7 +133,7 @@
                     class="col-unlock-btn"
                     id="unlock-perspective"
                   >
-                    Perspective 🔒 <span class="cost">(-100 pts)</span>
+                    Perspective 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
@@ -139,7 +142,7 @@
                     class="col-unlock-btn"
                     id="unlock-developer"
                   >
-                    Developer 🔒 <span class="cost">(-100 pts)</span>
+                    Developer 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
@@ -148,7 +151,7 @@
                     class="col-unlock-btn"
                     id="unlock-publisher"
                   >
-                    Publisher 🔒 <span class="cost">(-100 pts)</span>
+                    Publisher 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
@@ -157,12 +160,12 @@
                     class="col-unlock-btn"
                     id="unlock-franchise"
                   >
-                    Franchise 🔒 <span class="cost">(-100 pts)</span>
+                    Franchise 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
                 <th scope="col">
                   <button type="button" class="col-unlock-btn" id="unlock-tags">
-                    Tags 🔒 <span class="cost">(-100 pts)</span>
+                    Tags 🔒 <span class="cost">(-50 pts)</span>
                   </button>
                 </th>
               </tr>

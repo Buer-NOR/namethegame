@@ -313,7 +313,25 @@ function updateAttemptsTable() {
           cell.classList.add(matchClass);
         }
       } else {
-        cell.textContent = "🔒";
+        const lockBtn = document.createElement("button");
+        lockBtn.type = "button";
+        lockBtn.className = "cell-unlock-btn";
+        lockBtn.textContent = "🔒";
+        lockBtn.disabled = isRoundOver || score < columnUnlockCost;
+        lockBtn.addEventListener("click", () => {
+          if (
+            isRoundOver ||
+            unlockedColumns[col.key] ||
+            score < columnUnlockCost
+          ) {
+            return;
+          }
+          score -= columnUnlockCost;
+          unlockedColumns[col.key] = true;
+          updateStatus();
+          checkGameOver();
+        });
+        cell.append(lockBtn);
       }
       row.append(cell);
     });
